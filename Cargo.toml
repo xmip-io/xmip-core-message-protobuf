@@ -3,7 +3,7 @@ name = "xmip-core-message-protobuf"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-message-protobuf"
+repository = "https://github.com/xmip-io/xmip-core-message-protobuf"
 description = "Protobuf shape: a wire-format message as one part per top-level field named by its number with the wire type as the media type suffix, or a length-delimited stream as one part per message; the type_url of an Any-shaped first field as the announced type. A xmip-core-message technology."
 publish.workspace = true
 
