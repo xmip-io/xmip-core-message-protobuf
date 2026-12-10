@@ -129,7 +129,7 @@ impl Shape for Protobuf {
                 let parts = fields
                     .into_iter()
                     .map(|field| {
-                        let media = format!("application/protobuf+{}", field.wire.suffix());
+                        let media = ["application/protobuf+", field.wire.suffix()].concat();
                         Part::new(
                             Some(field.number.to_string()),
                             &bytes[field.value],
