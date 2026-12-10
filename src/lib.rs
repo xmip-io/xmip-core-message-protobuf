@@ -79,7 +79,7 @@ fn announced(bytes: &[u8], fields: &[Field]) -> Option<String> {
     if !second_is_value {
         return None;
     }
-    let url = std::str::from_utf8(&bytes[first.value.clone()]).ok()?;
+    let url = str::from_utf8(&bytes[first.value.clone()]).ok()?;
     let (prefix, name) = url.rsplit_once('/')?;
     let sound = !prefix.is_empty()
         && !name.is_empty()
@@ -129,7 +129,7 @@ impl Shape for Protobuf {
                 let parts = fields
                     .into_iter()
                     .map(|field| {
-                        let media = format!("application/protobuf+{}", field.wire.suffix());
+                        let media = ["application/protobuf+", field.wire.suffix()].concat();
                         Part::new(
                             Some(field.number.to_string()),
                             &bytes[field.value],
@@ -325,10 +325,7 @@ mod tests {
         assert_eq!(by_media.map(Shape::technology), Some("protobuf"));
         let by_look = message::choose(&shapes, &stream(b"\x08\x01", None)).expect("held");
         assert_eq!(by_look.map(Shape::technology), Some("protobuf"));
-        assert!(
-            message::choose(&shapes, &stream(b"{}", None))
-                .expect("held")
-                .is_none()
-        );
+        let nothing = message::choose(&shapes, &stream(b"{}", None)).expect("held");
+        assert_eq!(nothing.map(Shape::technology), None);
     }
 }
