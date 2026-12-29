@@ -96,9 +96,9 @@ impl Shape for Protobuf {
 
     fn media_types(&self) -> &'static [&'static str] {
         &[
-            "application/protobuf",
-            "application/x-protobuf",
-            "application/vnd.google.protobuf",
+            codec::mime::PROTOBUF,
+            codec::mime::X_PROTOBUF,
+            codec::mime::GOOGLE_PROTOBUF,
         ]
     }
 
@@ -167,7 +167,7 @@ fn part_of(bytes: &[u8], number: usize, message: Range<usize>) -> Part {
     Part::new(
         Some(number.to_string()),
         &bytes[message],
-        Some("application/protobuf".to_string()),
+        Some(codec::mime::PROTOBUF.to_string()),
     )
 }
 
@@ -177,7 +177,11 @@ mod tests {
     use xcore::StreamId;
 
     fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(StreamId::new(1), bytes.to_vec(), media.map(str::to_string))
+        Stream::new(
+            StreamId::new(1),
+            bytes.to_vec(),
+            media.map(xcore::Word::given),
+        )
     }
 
     /// Field 1 varint 150, field 2 "abc", field 3 fixed32, field 4 fixed64,
@@ -244,14 +248,14 @@ mod tests {
     fn a_delimited_stream_is_one_part_per_message_each_walked() {
         let bytes = b"\x02\x08\x01\x03\x12\x01a\x00";
         let shaped = Protobuf::delimited()
-            .shape(&stream(bytes, Some("application/protobuf")))
+            .shape(&stream(bytes, Some(codec::mime::PROTOBUF)))
             .expect("a stream");
         assert_eq!(shaped.parts.len(), 3);
         assert_eq!(shaped.parts[0].name.as_deref(), Some("1"));
         assert_eq!(shaped.parts[0].bytes, b"\x08\x01");
         assert_eq!(
             shaped.parts[0].media_type.as_deref(),
-            Some("application/protobuf")
+            Some(codec::mime::PROTOBUF)
         );
         assert_eq!(shaped.parts[1].bytes, b"\x12\x01a");
         assert_eq!(shaped.parts[2].bytes, b"");
@@ -310,7 +314,7 @@ mod tests {
         assert!(
             Protobuf::default()
                 .media_types()
-                .contains(&"application/protobuf")
+                .contains(&codec::mime::PROTOBUF)
         );
         assert!(Protobuf::message().recognizes(MESSAGE));
         assert!(!Protobuf::message().recognizes(b"hello world"));
